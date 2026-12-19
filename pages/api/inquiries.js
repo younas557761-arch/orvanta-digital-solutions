@@ -1,4 +1,4 @@
-import { getPool } from "../../lib/db";
+import { getPool, ensureSchema } from "../../lib/db";
 
 const clean = (v, max=4000) => typeof v === "string" ? v.trim().slice(0,max) : "";
 export default async function handler(req,res) {
@@ -9,6 +9,7 @@ export default async function handler(req,res) {
   if (!full_name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !country || !service || !description)
     return res.status(400).json({error:"Please complete all required fields with a valid email."});
   try {
+    await ensureSchema();
     const q=await getPool().query(
       `insert into public.inquiries (full_name,company,email,country,website,service,project_title,budget,deadline,description)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
