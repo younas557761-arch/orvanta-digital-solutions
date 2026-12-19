@@ -1,9 +1,10 @@
-import { getPool } from "../../../lib/db";
+import { getPool, ensureSchema } from "../../../lib/db";
 import { requireAdmin } from "../../../lib/admin-auth";
 const allowed = ["new","contacted","in_progress","completed","archived"];
 export default async function handler(req,res) {
   if (!await requireAdmin(req,res)) return;
   try {
+    await ensureSchema();
     if (req.method === "GET") {
       const result = await getPool().query("select id,created_at,full_name,company,email,country,website,service,project_title,budget,deadline,description,status from public.inquiries order by created_at desc limit 300");
       return res.status(200).json({ inquiries: result.rows });
