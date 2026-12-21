@@ -1,0 +1,26 @@
+# ORVANTA Digital Solutions
+
+> One Partner. Every Digital Solution.
+
+ORVANTA Digital Solutions provides digital services for businesses worldwide.
+
+## Services
+- Web and app development
+- Software and business productivity solutions
+- Graphic and brand design
+- Video editing
+- Digital marketing
+
+## Public pages
+- Homepage: https://orvanta-digital-solutions.vercel.app/
+- Online service requests: https://orvanta-digital-solutions.vercel.app/online-services.html
+- Submit a project: https://orvanta-digital-solutions.vercel.app/submit-project.html
+- Privacy policy: https://orvanta-digital-solutions.vercel.app/privacy.html
+- Terms and conditions: https://orvanta-digital-solutions.vercel.app/terms.html
+
+## Contact
+- Email: orvantadigitalsolutions@gmail.com
+- Service area: Worldwide
+
+## Important
+ORVANTA's admin dashboard and client portal are private account areas, not public service documentation. Do not attempt to access private client information.
