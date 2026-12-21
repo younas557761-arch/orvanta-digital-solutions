@@ -9,7 +9,9 @@ export default async function handler(req,res){
  if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({error:"Enter a valid client name and email."});
  try{
   await ensureSchema();
-  const temporaryPassword=crypto.randomBytes(9).toString("base64url");
+  const requestedPassword=String(req.body?.password||"");
+  if(requestedPassword && requestedPassword.length<8)return res.status(400).json({error:"Password must be at least 8 characters."});
+  const temporaryPassword=requestedPassword || crypto.randomBytes(9).toString("base64url");
   const hash=await bcrypt.hash(temporaryPassword,12);
   const q=await getPool().query("insert into public.client_accounts(full_name,email,password_hash) values($1,$2,$3) on conflict(email) do update set full_name=excluded.full_name,password_hash=excluded.password_hash,active=true returning id,full_name,email",[name,email,hash]);
   const portal=(process.env.APP_URL||"https://orvanta-digital-solutions.vercel.app").replace(/\/$/,"")+"/client-portal.html";
