@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /client-portal.html
+Disallow: /client-management.html
+Disallow: /api/
+
+Sitemap: https://orvanta-digital-solutions.vercel.app/sitemap.xml
