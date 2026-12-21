@@ -9,7 +9,7 @@ export default async function handler(req,res) {
   const full_name=clean(b.name,120), email=clean(b.email,254), country=clean(b.country,100) || "Not provided";
   const service=clean(b.service,120), description=clean(b.description,4000);
   const inquiry_type=types.includes(b.inquiry_type) ? b.inquiry_type : "general_inquiry";
-  if (!full_name || !email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !service || !description)
+  if (!full_name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !service || !description)
     return res.status(400).json({error:"Please complete the required fields with a valid email."});
   try {
     await ensureSchema();
