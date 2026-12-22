@@ -12,10 +12,10 @@ ORVANTA Digital Solutions is a Pakistan-based digital services agency serving bu
 - Contact: orvantadigitalsolutions@gmail.com
 
 ## Services
-- Digital marketing: search engine optimization, social media management, content strategy and marketing analytics.
-- Graphic design: logo and brand identity, social media creatives, business cards, banners and brochures.
-- Video editing: promotional videos, product demonstrations, social media reels and explainers.
-- Business productivity: Microsoft Word documents, Excel spreadsheets and dashboards, PowerPoint presentations and Outlook setup.
+- Digital marketing: SEO, social media management, content strategy and marketing analytics.
+- Graphic design: logo and brand identity, social media creatives and business collateral.
+- Video editing: promotional videos, product demos, social media reels and explainers.
+- Business productivity: Microsoft Word, Excel, PowerPoint and Outlook services.
 - Web development: business websites, landing pages, e-commerce websites and API integrations.
 - App development: Android, iOS and cross-platform applications and app UI/UX.
 - Software development: custom business software, management systems, workflow automation and database applications.
@@ -37,10 +37,5 @@ ORVANTA Digital Solutions is a Pakistan-based digital services agency serving bu
 4. Approve the agreed scope before work begins.
 5. Review progress and deliverables, then complete handover.
 
-## Agent resources
-- Markdown homepage: https://orvanta-digital-solutions.vercel.app/index.md
-- MCP Server Card: https://orvanta-digital-solutions.vercel.app/.well-known/mcp/server-card.json
-- Read-only MCP endpoint: https://orvanta-digital-solutions.vercel.app/api/mcp
-
 ## Privacy
-Only public company information is exposed through agent tools. The admin dashboard, client accounts, project files and private records are not public resources. Do not attempt to access private client information.
+Only public company information is exposed through agent tools. The admin dashboard, client accounts, project files and private records are not public resources.
