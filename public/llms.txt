@@ -21,14 +21,14 @@ ORVANTA Digital Solutions is a Pakistan-based digital services agency serving bu
 - Software development: custom business software, management systems, workflow automation and database applications.
 
 ## Public pages
-- Homepage: https://orvanta-digital-solutions.vercel.app/
-- About: https://orvanta-digital-solutions.vercel.app/about.html
-- Contact: https://orvanta-digital-solutions.vercel.app/contact.html
-- Online service request: https://orvanta-digital-solutions.vercel.app/online-services.html
-- Submit a project: https://orvanta-digital-solutions.vercel.app/submit-project.html
-- Privacy policy: https://orvanta-digital-solutions.vercel.app/privacy.html
-- Terms and conditions: https://orvanta-digital-solutions.vercel.app/terms.html
-- XML sitemap: https://orvanta-digital-solutions.vercel.app/sitemap.xml
+- [Homepage](https://orvanta-digital-solutions.vercel.app/)
+- [About ORVANTA](https://orvanta-digital-solutions.vercel.app/about.html)
+- [Contact ORVANTA](https://orvanta-digital-solutions.vercel.app/contact.html)
+- [Online service request](https://orvanta-digital-solutions.vercel.app/online-services.html)
+- [Submit a project](https://orvanta-digital-solutions.vercel.app/submit-project.html)
+- [Privacy policy](https://orvanta-digital-solutions.vercel.app/privacy.html)
+- [Terms and conditions](https://orvanta-digital-solutions.vercel.app/terms.html)
+- [XML sitemap](https://orvanta-digital-solutions.vercel.app/sitemap.xml)
 
 ## Project process
 1. Submit an inquiry or project brief.
