@@ -1,6 +1,5 @@
 import bcrypt from "bcryptjs";
 import {getPool,ensureSchema} from "../../../lib/db";
-import {createClientSession,setClientCookie} from "../../../lib/client-auth";
 
 export default async function handler(req,res){
  if(req.method!=="POST")return res.status(405).json({error:"Method not allowed"});
@@ -19,7 +18,6 @@ export default async function handler(req,res){
   const hash=await bcrypt.hash(password,12);
   const q=await getPool().query("insert into public.client_accounts(full_name,email,password_hash,company_name,phone,website) values($1,$2,$3,$4,$5,$6) on conflict(email) do nothing returning id,full_name,email",[name,email,hash,company,phone,website||null]);
   if(!q.rowCount)return res.status(409).json({error:"An account with this email already exists. Please sign in or contact ORVANTA support."});
-  setClientCookie(res,await createClientSession(q.rows[0].id,q.rows[0].email));
   return res.status(201).json({ok:true,name:q.rows[0].full_name});
  }catch(e){console.error("Client registration:",e.message);return res.status(500).json({error:"Registration is temporarily unavailable. Please try again later."});}
 }
