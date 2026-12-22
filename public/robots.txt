@@ -5,4 +5,7 @@ Disallow: /client-portal.html
 Disallow: /client-management.html
 Disallow: /api/
 
+# Content usage preferences: allow search and AI answers; opt out of model training.
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
 Sitemap: https://orvanta-digital-solutions.vercel.app/sitemap.xml
