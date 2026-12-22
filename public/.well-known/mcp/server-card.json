@@ -1,5 +1,5 @@
 {
-  "$schema": "https://modelcontextprotocol.io/schemas/server-card.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
   "version": "1.0",
   "serverInfo": {
     "name": "ORVANTA Public Information",
@@ -8,6 +8,7 @@
   },
   "transport": {
     "type": "streamable-http",
+    "endpoint": "https://orvanta-digital-solutions.vercel.app/api/mcp",
     "url": "https://orvanta-digital-solutions.vercel.app/api/mcp"
   },
   "capabilities": {
@@ -23,5 +24,7 @@
     "accessesPrivateFiles": false
   },
   "website": "https://orvanta-digital-solutions.vercel.app/",
-  "contact": "mailto:orvantadigitalsolutions@gmail.com"
+  "contact": "mailto:orvantadigitalsolutions@gmail.com",
+  "protocolVersion": "2025-03-26",
+  "endpoint": "https://orvanta-digital-solutions.vercel.app/api/mcp"
 }
