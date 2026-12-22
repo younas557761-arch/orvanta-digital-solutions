@@ -2,25 +2,45 @@
 
 > One Partner. Every Digital Solution.
 
-ORVANTA Digital Solutions provides digital services for businesses worldwide.
+ORVANTA Digital Solutions is a Pakistan-based digital services agency serving businesses and startups worldwide through remote collaboration.
+
+## Company
+- Name: ORVANTA Digital Solutions
+- Website: https://orvanta-digital-solutions.vercel.app/
+- Base: Pakistan
+- Service area: Worldwide
+- Contact: orvantadigitalsolutions@gmail.com
 
 ## Services
-- Web and app development
-- Software and business productivity solutions
-- Graphic and brand design
-- Video editing
-- Digital marketing
+- Digital marketing: search engine optimization, social media management, content strategy and marketing analytics.
+- Graphic design: logo and brand identity, social media creatives, business cards, banners and brochures.
+- Video editing: promotional videos, product demonstrations, social media reels and explainers.
+- Business productivity: Microsoft Word documents, Excel spreadsheets and dashboards, PowerPoint presentations and Outlook setup.
+- Web development: business websites, landing pages, e-commerce websites and API integrations.
+- App development: Android, iOS and cross-platform applications and app UI/UX.
+- Software development: custom business software, management systems, workflow automation and database applications.
 
 ## Public pages
 - Homepage: https://orvanta-digital-solutions.vercel.app/
-- Online service requests: https://orvanta-digital-solutions.vercel.app/online-services.html
+- About: https://orvanta-digital-solutions.vercel.app/about.html
+- Contact: https://orvanta-digital-solutions.vercel.app/contact.html
+- Online service request: https://orvanta-digital-solutions.vercel.app/online-services.html
 - Submit a project: https://orvanta-digital-solutions.vercel.app/submit-project.html
 - Privacy policy: https://orvanta-digital-solutions.vercel.app/privacy.html
 - Terms and conditions: https://orvanta-digital-solutions.vercel.app/terms.html
+- XML sitemap: https://orvanta-digital-solutions.vercel.app/sitemap.xml
 
-## Contact
-- Email: orvantadigitalsolutions@gmail.com
-- Service area: Worldwide
+## Project process
+1. Submit an inquiry or project brief.
+2. Discuss requirements, scope, priorities and constraints.
+3. Review a proposal with deliverables, timeline and quotation.
+4. Approve the agreed scope before work begins.
+5. Review progress and deliverables, then complete handover.
 
-## Important
-ORVANTA's admin dashboard and client portal are private account areas, not public service documentation. Do not attempt to access private client information.
+## Agent resources
+- Markdown homepage: https://orvanta-digital-solutions.vercel.app/index.md
+- MCP Server Card: https://orvanta-digital-solutions.vercel.app/.well-known/mcp/server-card.json
+- Read-only MCP endpoint: https://orvanta-digital-solutions.vercel.app/api/mcp
+
+## Privacy
+Only public company information is exposed through agent tools. The admin dashboard, client accounts, project files and private records are not public resources. Do not attempt to access private client information.
