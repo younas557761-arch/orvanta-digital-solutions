@@ -1,0 +1,27 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card.json",
+  "version": "1.0",
+  "serverInfo": {
+    "name": "ORVANTA Public Information",
+    "description": "Read-only public company and service information for ORVANTA Digital Solutions.",
+    "version": "1.0.0"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://orvanta-digital-solutions.vercel.app/api/mcp"
+  },
+  "capabilities": {
+    "tools": {
+      "list": true,
+      "call": true
+    }
+  },
+  "privacy": {
+    "publicDataOnly": true,
+    "accessesClientRecords": false,
+    "accessesAdminData": false,
+    "accessesPrivateFiles": false
+  },
+  "website": "https://orvanta-digital-solutions.vercel.app/",
+  "contact": "mailto:orvantadigitalsolutions@gmail.com"
+}
