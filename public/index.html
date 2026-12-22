@@ -152,6 +152,20 @@ document.getElementById('processGrid').innerHTML=steps.map(x=>'<div class="step"
 document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('navLinks').classList.toggle('open'));
 document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navLinks').classList.remove('open')));
 document.getElementById('year').textContent=new Date().getFullYear();
+(async()=>{
+ const cta=document.querySelector('.nav-cta a');
+ if(!cta)return;
+ const registered=localStorage.getItem('orvanta_client_registered')==='yes';
+ try{
+  const r=await fetch('/api/client/session',{credentials:'same-origin'});
+  if(r.ok){
+   localStorage.setItem('orvanta_client_registered','yes');
+   cta.textContent='Client Dashboard ↗';cta.href='/client-portal.html';return;
+  }
+ }catch(e){}
+ if(registered){cta.textContent='Login ↗';cta.href='/client-portal.html?mode=login';}
+ else{cta.textContent='Get Started ↗';cta.href='/client-start.html';}
+})();
 document.getElementById('inquiryForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const button=form.querySelector('button[type=submit]');const message=document.getElementById('formMessage');const data=Object.fromEntries(new FormData(form).entries());button.disabled=true;button.textContent='Sending…';message.textContent='Submitting your inquiry securely…';try{const response=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Please try again.');form.reset();message.textContent='Thank you. Your inquiry has been received by ORVANTA.';}catch(error){message.textContent=error.message+' You can also email orvantadigitalsolutions@gmail.com.';}finally{button.disabled=false;button.textContent='Send Project Inquiry ↗';}});
 </script>
 
