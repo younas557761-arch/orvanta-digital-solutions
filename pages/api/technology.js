@@ -18,6 +18,29 @@ export default async function handler(req,res){
   }
   const client=await getClient(req);
   if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
+  if(req.method==="GET"&&req.query.action==="my-applications"){
+   const q=await db.query("select a.id,a.job_id,a.proposal,a.proposed_budget,a.availability,a.status,a.created_at,j.title,j.company_name from public.technology_job_applications a join public.technology_jobs j on j.id=a.job_id where a.applicant_id=$1 order by a.created_at desc",[client.id]);
+   return res.status(200).json({applications:q.rows});
+  }
+  if(req.method==="GET"&&req.query.action==="job-applications"){
+   const jobId=clean(req.query.jobId,60);
+   const q=await db.query("select a.id,a.job_id,a.applicant_name,a.proposal,a.proposed_budget,a.availability,a.status,a.created_at from public.technology_job_applications a join public.technology_jobs j on j.id=a.job_id where j.id=$1 and j.client_id=$2 order by a.created_at desc",[jobId,client.id]);
+   return res.status(200).json({applications:q.rows});
+  }
+  if(req.method==="PATCH"&&req.query.action==="application-status"){
+   const id=clean(req.body?.applicationId,60),status=clean(req.body?.status,20);
+   if(!["shortlisted","accepted","declined"].includes(status))return res.status(400).json({error:"Invalid application status."});
+   const q=await db.query("update public.technology_job_applications a set status=$1 from public.technology_jobs j where a.id=$2 and a.job_id=j.id and j.client_id=$3 returning a.id,a.status",[status,id,client.id]);
+   if(!q.rowCount)return res.status(404).json({error:"Application not found or you do not own this job."});
+   return res.status(200).json({ok:true,application:q.rows[0]});
+  }
+  if(req.method==="POST"&&req.query.action==="apply"){
+   const jobId=clean(req.body?.jobId,60),proposal=clean(req.body?.proposal,4000),budget=clean(req.body?.proposedBudget,100),availability=clean(req.body?.availability,120);
+   if(proposal.length<30)return res.status(400).json({error:"Please write a proposal of at least 30 characters."});
+   const q=await db.query("insert into public.technology_job_applications(job_id,applicant_id,applicant_name,proposal,proposed_budget,availability) select j.id,c.id,c.full_name,$3,$4,$5 from public.technology_jobs j join public.client_accounts c on c.id=$2 where j.id=$1 and j.status='approved' and j.client_id<>c.id and c.active=true returning id,status",[jobId,client.id,proposal,budget||null,availability||null]);
+   if(!q.rowCount)return res.status(404).json({error:"Opportunity unavailable, inactive account, or your own listing."});
+   return res.status(201).json({ok:true,application:q.rows[0],message:"Your proposal has been sent to the opportunity owner."});
+  }
   if(req.method==="POST"&&req.query.action==="comment"){
    const productId=clean(req.body?.productId,60),comment=clean(req.body?.comment,1200);
    if(comment.length<3)return res.status(400).json({error:"Comment must be at least 3 characters."});
