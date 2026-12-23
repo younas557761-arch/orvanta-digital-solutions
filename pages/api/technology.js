@@ -18,6 +18,14 @@ export default async function handler(req,res){
   }
   const client=await getClient(req);
   if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
+  if(req.method==="GET"&&req.query.action==="workspace"){
+   const [jobs,received,sent]=await Promise.all([
+    db.query("select id,title,job_type,location,status,created_at from public.technology_jobs where client_id=$1 order by created_at desc limit 100",[client.id]),
+    db.query("select a.id,a.job_id,a.applicant_name,a.proposal,a.proposed_budget,a.availability,a.status,a.created_at,j.title as job_title from public.technology_job_applications a join public.technology_jobs j on j.id=a.job_id where j.client_id=$1 order by a.created_at desc limit 200",[client.id]),
+    db.query("select a.id,a.job_id,a.proposal,a.proposed_budget,a.availability,a.status,a.created_at,j.title as job_title,j.company_name from public.technology_job_applications a join public.technology_jobs j on j.id=a.job_id where a.applicant_id=$1 order by a.created_at desc limit 100",[client.id])
+   ]);
+   return res.status(200).json({jobs:jobs.rows,received:received.rows,sent:sent.rows});
+  }
   if(req.method==="GET"&&req.query.action==="my-applications"){
    const q=await db.query("select a.id,a.job_id,a.proposal,a.proposed_budget,a.availability,a.status,a.created_at,j.title,j.company_name from public.technology_job_applications a join public.technology_jobs j on j.id=a.job_id where a.applicant_id=$1 order by a.created_at desc",[client.id]);
    return res.status(200).json({applications:q.rows});
