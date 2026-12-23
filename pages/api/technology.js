@@ -2,7 +2,7 @@ import { getPool } from "../../lib/db";
 import { ensureTechnologySchema } from "../../lib/technology-db";
 import { getClient } from "../../lib/client-auth";
 const clean=(v,max=3000)=>typeof v==="string"?v.trim().slice(0,max):"";
-const emailOk=v=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v);
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 export default async function handler(req,res){
  try{
   await ensureTechnologySchema(); const db=getPool();
@@ -27,7 +27,7 @@ export default async function handler(req,res){
    const b=req.body||{},kind=clean(b.kind,20);
    if(kind==="product"){
     const title=clean(b.title,160),tagline=clean(b.tagline,240),category=clean(b.category,80),website=clean(b.website,500),description=clean(b.description,3000),launchDate=clean(b.launchDate,10);
-    if(!title||!tagline||!category||!/^https:\\/\\//i.test(website)||description.length<30)return res.status(400).json({error:"Complete all product fields. Website must start with https:// and description needs at least 30 characters."});
+    if(!title||!tagline||!category||!/^https:\/\/\//i.test(website)||description.length<30)return res.status(400).json({error:"Complete all product fields. Website must start with https:// and description needs at least 30 characters."});
     const q=await db.query("insert into public.technology_products(maker_id,maker_name,title,tagline,category,website,description,launch_date) select id,full_name,$2,$3,$4,$5,$6,$7 from public.client_accounts where id=$1 and active=true returning id",[client.id,title,tagline,category,website,description,launchDate||null]);
     if(!q.rowCount)return res.status(401).json({error:"Your account is not active."});
     return res.status(201).json({ok:true,id:q.rows[0].id,message:"Product submitted for ORVANTA review."});
