@@ -37,12 +37,12 @@ export default async function handler(req,res){
    res.setHeader("Cache-Control","s-maxage=300, stale-while-revalidate=900");
    return res.status(200).json({products:products.rows,jobs:jobs.rows,news:combinedNews,comments:comments.rows,upcoming:upcoming.rows,makers:makers.rows});
   }
-  const client=await getClient(req);
-  if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
   if(req.method==="GET"&&req.query.action==="freelancers"){
    const q=await db.query("select client_id,display_name,headline,skills,bio,portfolio_url,availability,updated_at from public.technology_freelancer_profiles where visibility=true order by updated_at desc limit 100");
    return res.status(200).json({freelancers:q.rows});
   }
+  const client=await getClient(req);
+  if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
   if(req.method==="GET"&&req.query.action==="my-profile"){
    const q=await db.query("select display_name,headline,skills,bio,portfolio_url,availability,visibility from public.technology_freelancer_profiles where client_id=$1",[client.id]);
    return res.status(200).json({profile:q.rows[0]||null});
