@@ -3,6 +3,13 @@ import { ensureTechnologySchema } from "../../lib/technology-db";
 import { getClient } from "../../lib/client-auth";
 const clean=(v,max=3000)=>typeof v==="string"?v.trim().slice(0,max):"";
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+async function fetchGlobalTechNews(){
+ const feeds=[["AI & Software","https://news.google.com/rss/search?q=AI+software+technology&hl=en-US&gl=US&ceid=US:en"],["Mobile & Devices","https://news.google.com/rss/search?q=mobile+devices+technology&hl=en-US&gl=US&ceid=US:en"],["Robotics & Space","https://news.google.com/rss/search?q=robotics+space+technology&hl=en-US&gl=US&ceid=US:en"]];
+ const decode=s=>String(s||"").replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();
+ const results=await Promise.all(feeds.map(async ([category,url])=>{try{const response=await fetch(url,{headers:{"user-agent":"ORVANTA-Technology-News/1.0"},signal:AbortSignal.timeout(4500)});if(!response.ok)return [];const xml=await response.text();return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)].slice(0,8).map((m,i)=>{const field=name=>decode(m[1].match(new RegExp("<"+name+"[^>]*>([\\\\s\\\\S]*?)<\\/"+name+">","i"))?.[1]||"");const title=field("title"),link=field("link"),summary=field("description"),pub=field("pubDate"),when=Date.parse(pub);if(!title||!/^https:\\/\\//i.test(link))return null;return {id:"feed-"+i+"-"+category,title,category,summary:summary.replace(/<[^>]*>/g," ").slice(0,1000),source_name:"Google News",source_url:link,published_at:Number.isFinite(when)?new Date(when).toISOString():new Date().toISOString()};}).filter(Boolean);}catch{return [];}}));
+ return results.flat().sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)).slice(0,24);
+}
+
 export default async function handler(req,res){
  try{
   await ensureTechnologySchema(); const db=getPool();
@@ -15,7 +22,10 @@ export default async function handler(req,res){
     db.query("select id,title,tagline,category,website,launch_date,maker_name from public.technology_products where status='approved' and launch_date >= current_date order by launch_date asc limit 40"),
     db.query("select maker_id,maker_name,count(*)::int as product_count,json_agg(json_build_object('id',id,'title',title,'category',category,'website',website) order by created_at desc) as products from public.technology_products where status='approved' group by maker_id,maker_name order by count(*) desc,maker_name asc limit 60")
    ]);
-   return res.status(200).json({products:products.rows,jobs:jobs.rows,news:news.rows,comments:comments.rows,upcoming:upcoming.rows,makers:makers.rows});
+   const liveNews=await fetchGlobalTechNews();
+   const combinedNews=[...news.rows,...liveNews].sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)).slice(0,30);
+   res.setHeader("Cache-Control","s-maxage=300, stale-while-revalidate=900");
+   return res.status(200).json({products:products.rows,jobs:jobs.rows,news:combinedNews,comments:comments.rows,upcoming:upcoming.rows,makers:makers.rows});
   }
   const client=await getClient(req);
   if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
