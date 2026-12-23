@@ -5,8 +5,18 @@ const clean=(v,max=3000)=>typeof v==="string"?v.trim().slice(0,max):"";
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 async function fetchGlobalTechNews(){
  const feeds=[["AI & Software","https://news.google.com/rss/search?q=AI+software+technology&hl=en-US&gl=US&ceid=US:en"],["Mobile & Devices","https://news.google.com/rss/search?q=mobile+devices+technology&hl=en-US&gl=US&ceid=US:en"],["Robotics & Space","https://news.google.com/rss/search?q=robotics+space+technology&hl=en-US&gl=US&ceid=US:en"]];
- const decode=s=>String(s||"").replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();
- const results=await Promise.all(feeds.map(async ([category,url])=>{try{const response=await fetch(url,{headers:{"user-agent":"ORVANTA-Technology-News/1.0"},signal:AbortSignal.timeout(4500)});if(!response.ok)return [];const xml=await response.text();return [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)].slice(0,8).map((m,i)=>{const field=name=>decode(m[1].match(new RegExp("<"+name+"[^>]*>([\\\\s\\\\S]*?)<\\/"+name+">","i"))?.[1]||"");const title=field("title"),link=field("link"),summary=field("description"),pub=field("pubDate"),when=Date.parse(pub);if(!title||!/^https:\\/\\//i.test(link))return null;return {id:"feed-"+i+"-"+category,title,category,summary:summary.replace(/<[^>]*>/g," ").slice(0,1000),source_name:"Google News",source_url:link,published_at:Number.isFinite(when)?new Date(when).toISOString():new Date().toISOString()};}).filter(Boolean);}catch{return [];}}));
+ const decode=s=>String(s||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();
+ const results=await Promise.all(feeds.map(async ([category,url])=>{try{
+  const response=await fetch(url,{headers:{"user-agent":"ORVANTA-Technology-News/1.0"},signal:AbortSignal.timeout(4500)});
+  if(!response.ok)return [];
+  const xml=await response.text();
+  return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].slice(0,8).map((m,i)=>{
+   const field=name=>decode(m[1].match(new RegExp("<"+name+"[^>]*>([\\s\\S]*?)</"+name+">","i"))?.[1]||"");
+   const title=field("title"),link=field("link"),summary=field("description"),pub=field("pubDate"),when=Date.parse(pub);
+   if(!title||!/^https:\/\//i.test(link))return null;
+   return {id:"feed-"+i+"-"+category,title,category,summary:summary.replace(/<[^>]*>/g," ").slice(0,1000),source_name:"Google News",source_url:link,published_at:Number.isFinite(when)?new Date(when).toISOString():new Date().toISOString()};
+  }).filter(Boolean);
+ }catch{return [];}}));
  return results.flat().sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)).slice(0,24);
 }
 
