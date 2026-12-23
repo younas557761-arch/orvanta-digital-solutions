@@ -86,6 +86,14 @@ export default async function handler(req,res){
    if(!q.rowCount)return res.status(404).json({error:"Opportunity unavailable, inactive account, or your own listing."});
    return res.status(201).json({ok:true,application:q.rows[0],message:"Your proposal has been sent to the opportunity owner."});
   }
+  if(req.method==="POST"&&req.query.action==="report"){
+   const kind=clean(req.body?.kind,20),id=clean(req.body?.contentId,60),reason=clean(req.body?.reason,500);
+   if(!["product","job"].includes(kind)||reason.length<8)return res.status(400).json({error:"Choose a reason and provide at least 8 characters."});
+   const table=kind==="product"?"technology_products":"technology_jobs";
+   const q=await db.query("insert into public.technology_content_reports(reporter_id,content_kind,content_id,reason) select $1,$2,x.id,$4 from public."+table+" x where x.id=$3 and x.status='approved' on conflict do nothing returning id",[client.id,kind,id,reason]);
+   if(!q.rowCount)return res.status(409).json({error:"Listing unavailable or already reported by you."});
+   return res.status(201).json({ok:true,message:"Report received. Thank you for helping keep the community safe."});
+  }
   if(req.method==="POST"&&req.query.action==="comment"){
    const productId=clean(req.body?.productId,60),comment=clean(req.body?.comment,1200);
    if(comment.length<3)return res.status(400).json({error:"Comment must be at least 3 characters."});
