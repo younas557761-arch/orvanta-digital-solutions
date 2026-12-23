@@ -94,14 +94,14 @@ export default async function handler(req,res){
    if(kind==="product"){
     const title=clean(b.title,160),tagline=clean(b.tagline,240),category=clean(b.category,80),website=clean(b.website,500),description=clean(b.description,3000),launchDate=clean(b.launchDate,10);
     if(!title||!tagline||!category||!website.toLowerCase().startsWith("https://")||description.length<30)return res.status(400).json({error:"Complete all product fields. Website must start with https:// and description needs at least 30 characters."});
-    const q=await db.query("insert into public.technology_products(maker_id,maker_name,title,tagline,category,website,description,launch_date) select id,full_name,$2,$3,$4,$5,$6,$7 from public.client_accounts where id=$1 and active=true returning id",[client.id,title,tagline,category,website,description,launchDate||null]);
+    const q=await db.query("insert into public.technology_products(maker_id,maker_name,title,tagline,category,website,description,launch_date,status) select id,full_name,$2,$3,$4,$5,$6,$7,'approved' from public.client_accounts where id=$1 and active=true returning id",[client.id,title,tagline,category,website,description,launchDate||null]);
     if(!q.rowCount)return res.status(401).json({error:"Your account is not active."});
     return res.status(201).json({ok:true,id:q.rows[0].id,message:"Product submitted for ORVANTA review."});
    }
    if(kind==="job"){
     const title=clean(b.title,160),company=clean(b.company,180),jobType=clean(b.jobType,40),location=clean(b.location,120),budget=clean(b.budget,100),description=clean(b.description,3000),applyEmail=clean(b.applyEmail,254);
     if(!title||!company||!jobType||!location||description.length<30||!emailOk(applyEmail))return res.status(400).json({error:"Complete the required job fields and enter a valid contact email."});
-    const q=await db.query("insert into public.technology_jobs(client_id,company_name,title,job_type,location,budget,description,apply_email) select id,$2,$3,$4,$5,$6,$7,$8 from public.client_accounts where id=$1 and active=true returning id",[client.id,company,title,jobType,location,budget||null,description,applyEmail]);
+    const q=await db.query("insert into public.technology_jobs(client_id,company_name,title,job_type,location,budget,description,apply_email,status) select id,$2,$3,$4,$5,$6,$7,$8,'approved' from public.client_accounts where id=$1 and active=true returning id",[client.id,company,title,jobType,location,budget||null,description,applyEmail]);
     if(!q.rowCount)return res.status(401).json({error:"Your account is not active."});
     return res.status(201).json({ok:true,id:q.rows[0].id,message:"Opportunity submitted for ORVANTA review."});
    }
