@@ -82,8 +82,8 @@ export default async function handler(req,res){
   if(req.method==="POST"&&req.query.action==="apply"){
    const jobId=clean(req.body?.jobId,60),proposal=clean(req.body?.proposal,4000),budget=clean(req.body?.proposedBudget,100),availability=clean(req.body?.availability,120);
    if(proposal.length<30)return res.status(400).json({error:"Please write a proposal of at least 30 characters."});
-   const q=await db.query("insert into public.technology_job_applications(job_id,applicant_id,applicant_name,proposal,proposed_budget,availability) select j.id,c.id,c.full_name,$3,$4,$5 from public.technology_jobs j join public.client_accounts c on c.id=$2 where j.id=$1 and j.status='approved' and j.client_id<>c.id and c.active=true returning id,status",[jobId,client.id,proposal,budget||null,availability||null]);
-   if(!q.rowCount)return res.status(404).json({error:"Opportunity unavailable, inactive account, or your own listing."});
+   const q=await db.query("insert into public.technology_job_applications(job_id,applicant_id,applicant_name,proposal,proposed_budget,availability) select j.id,c.id,c.full_name,$3,$4,$5 from public.technology_jobs j join public.client_accounts c on c.id=$2 where j.id=$1 and j.status='approved' and j.client_id<>c.id and c.active=true on conflict(job_id,applicant_id) do nothing returning id,status",[jobId,client.id,proposal,budget||null,availability||null]);
+   if(!q.rowCount)return res.status(409).json({error:"You may have already applied, or this opportunity is unavailable."});
    return res.status(201).json({ok:true,application:q.rows[0],message:"Your proposal has been sent to the opportunity owner."});
   }
   if(req.method==="POST"&&req.query.action==="report"){
@@ -114,14 +114,14 @@ export default async function handler(req,res){
     if(!title||!tagline||!category||!website.toLowerCase().startsWith("https://")||description.length<30)return res.status(400).json({error:"Complete all product fields. Website must start with https:// and description needs at least 30 characters."});
     const q=await db.query("insert into public.technology_products(maker_id,maker_name,title,tagline,category,website,description,launch_date,status) select id,full_name,$2,$3,$4,$5,$6,$7,'approved' from public.client_accounts where id=$1 and active=true returning id",[client.id,title,tagline,category,website,description,launchDate||null]);
     if(!q.rowCount)return res.status(401).json({error:"Your account is not active."});
-    return res.status(201).json({ok:true,id:q.rows[0].id,message:"Product submitted for ORVANTA review."});
+    return res.status(201).json({ok:true,id:q.rows[0].id,message:"Your product is now published on ORVANTA Technology."});
    }
    if(kind==="job"){
     const title=clean(b.title,160),company=clean(b.company,180),jobType=clean(b.jobType,40),location=clean(b.location,120),budget=clean(b.budget,100),description=clean(b.description,3000),applyEmail=clean(b.applyEmail,254);
     if(!title||!company||!jobType||!location||description.length<30||!emailOk(applyEmail))return res.status(400).json({error:"Complete the required job fields and enter a valid contact email."});
     const q=await db.query("insert into public.technology_jobs(client_id,company_name,title,job_type,location,budget,description,apply_email,status) select id,$2,$3,$4,$5,$6,$7,$8,'approved' from public.client_accounts where id=$1 and active=true returning id",[client.id,company,title,jobType,location,budget||null,description,applyEmail]);
     if(!q.rowCount)return res.status(401).json({error:"Your account is not active."});
-    return res.status(201).json({ok:true,id:q.rows[0].id,message:"Opportunity submitted for ORVANTA review."});
+    return res.status(201).json({ok:true,id:q.rows[0].id,message:"Your opportunity is now published on ORVANTA Technology."});
    }
    return res.status(400).json({error:"Unknown submission type."});
   }
