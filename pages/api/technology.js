@@ -6,7 +6,7 @@ const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 export default async function handler(req,res){
  try{
   await ensureTechnologySchema(); const db=getPool();
-  if(req.method==="GET"){
+  if(req.method==="GET"&&!req.query.action){
    const [products,jobs,news,comments,upcoming]=await Promise.all([
     db.query("select id,maker_name,title,tagline,category,website,description,launch_date,votes,created_at from public.technology_products where status='approved' order by votes desc,created_at desc limit 60"),
     db.query("select id,company_name,title,job_type,location,budget,description,apply_email,created_at from public.technology_jobs where status='approved' order by created_at desc limit 60"),
