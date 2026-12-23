@@ -19,6 +19,22 @@ export default async function handler(req,res){
   }
   const client=await getClient(req);
   if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
+  if(req.method==="GET"&&req.query.action==="freelancers"){
+   const q=await db.query("select client_id,display_name,headline,skills,bio,portfolio_url,availability,updated_at from public.technology_freelancer_profiles where visibility=true order by updated_at desc limit 100");
+   return res.status(200).json({freelancers:q.rows});
+  }
+  if(req.method==="GET"&&req.query.action==="my-profile"){
+   const q=await db.query("select display_name,headline,skills,bio,portfolio_url,availability,visibility from public.technology_freelancer_profiles where client_id=$1",[client.id]);
+   return res.status(200).json({profile:q.rows[0]||null});
+  }
+  if(req.method==="POST"&&req.query.action==="profile"){
+   const name=clean(req.body?.displayName,120),headline=clean(req.body?.headline,180),skills=clean(req.body?.skills,500),bio=clean(req.body?.bio,1600),portfolio=clean(req.body?.portfolioUrl,500),availability=clean(req.body?.availability,80),visibility=req.body?.visibility!==false;
+   if(!name||!headline||!skills||bio.length<30)return res.status(400).json({error:"Enter your name, headline, skills and a bio of at least 30 characters."});
+   if(portfolio&&!portfolio.toLowerCase().startsWith("https://"))return res.status(400).json({error:"Portfolio URL must start with https://"});
+   const q=await db.query("insert into public.technology_freelancer_profiles(client_id,display_name,headline,skills,bio,portfolio_url,availability,visibility) select id,$2,$3,$4,$5,$6,$7,$8 from public.client_accounts where id=$1 and active=true on conflict(client_id) do update set display_name=excluded.display_name,headline=excluded.headline,skills=excluded.skills,bio=excluded.bio,portfolio_url=excluded.portfolio_url,availability=excluded.availability,visibility=excluded.visibility,updated_at=now() returning client_id,visibility",[client.id,name,headline,skills,bio,portfolio||null,availability||null,visibility]);
+   if(!q.rowCount)return res.status(401).json({error:"Your account is not active."});
+   return res.status(200).json({ok:true,profile:q.rows[0],message:"Freelancer profile saved."});
+  }
   if(req.method==="GET"&&req.query.action==="workspace"){
    const [jobs,received,sent]=await Promise.all([
     db.query("select id,title,job_type,location,status,created_at from public.technology_jobs where client_id=$1 order by created_at desc limit 100",[client.id]),
