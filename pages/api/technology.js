@@ -7,15 +7,23 @@ export default async function handler(req,res){
  try{
   await ensureTechnologySchema(); const db=getPool();
   if(req.method==="GET"){
-   const [products,jobs,news]=await Promise.all([
+   const [products,jobs,news,comments]=await Promise.all([
     db.query("select id,title,tagline,category,website,description,launch_date,votes,created_at from public.technology_products where status='approved' order by votes desc,created_at desc limit 60"),
     db.query("select id,company_name,title,job_type,location,budget,description,apply_email,created_at from public.technology_jobs where status='approved' order by created_at desc limit 60"),
-    db.query("select id,title,category,summary,source_name,source_url,published_at from public.technology_news where status='published' order by published_at desc limit 30")
+    db.query("select id,title,category,summary,source_name,source_url,published_at from public.technology_news where status='published' order by published_at desc limit 30"),
+    db.query("select c.id,c.product_id,c.author_name,c.comment,c.created_at from public.technology_product_comments c join public.technology_products p on p.id=c.product_id where p.status='approved' order by c.created_at desc limit 200")
    ]);
-   return res.status(200).json({products:products.rows,jobs:jobs.rows,news:news.rows});
+   return res.status(200).json({products:products.rows,jobs:jobs.rows,news:news.rows,comments:comments.rows});
   }
   const client=await getClient(req);
   if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
+  if(req.method==="POST"&&req.query.action==="comment"){
+   const productId=clean(req.body?.productId,60),comment=clean(req.body?.comment,1200);
+   if(comment.length<3)return res.status(400).json({error:"Comment must be at least 3 characters."});
+   const q=await db.query("insert into public.technology_product_comments(product_id,client_id,author_name,comment) select p.id,c.id,c.full_name,$3 from public.technology_products p join public.client_accounts c on c.id=$2 where p.id=$1 and p.status='approved' and c.active=true returning id,product_id,author_name,comment,created_at",[productId,client.id,comment]);
+   if(!q.rowCount)return res.status(404).json({error:"Product unavailable or account inactive."});
+   return res.status(201).json({ok:true,comment:q.rows[0]});
+  }
   if(req.method==="POST"&&req.query.action==="vote"){
    const id=clean(req.body?.productId,60);
    const q=await db.query("with inserted as (insert into public.technology_product_votes(product_id,client_id) select id,$2 from public.technology_products where id=$1 and status='approved' on conflict do nothing returning product_id) update public.technology_products p set votes=p.votes+1 from inserted i where p.id=i.product_id returning p.id,p.votes",[id,client.id]);
