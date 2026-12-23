@@ -18,16 +18,15 @@ export default async function handler(req,res){
   if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
   if(req.method==="POST"&&req.query.action==="vote"){
    const id=clean(req.body?.productId,60);
-   const q=await db.query("insert into public.technology_product_votes(product_id,client_id) select id,$2 from public.technology_products where id=$1 and status='approved' on conflict do nothing returning product_id",[id,client.id]);
+   const q=await db.query("with inserted as (insert into public.technology_product_votes(product_id,client_id) select id,$2 from public.technology_products where id=$1 and status='approved' on conflict do nothing returning product_id) update public.technology_products p set votes=p.votes+1 from inserted i where p.id=i.product_id returning p.id,p.votes",[id,client.id]);
    if(!q.rowCount)return res.status(409).json({error:"You have already voted or this product is unavailable."});
-   await db.query("update public.technology_products set votes=votes+1 where id=$1",[id]);
    return res.status(200).json({ok:true});
   }
   if(req.method==="POST"){
    const b=req.body||{},kind=clean(b.kind,20);
    if(kind==="product"){
     const title=clean(b.title,160),tagline=clean(b.tagline,240),category=clean(b.category,80),website=clean(b.website,500),description=clean(b.description,3000),launchDate=clean(b.launchDate,10);
-    if(!title||!tagline||!category||!/^https:\/\/\//i.test(website)||description.length<30)return res.status(400).json({error:"Complete all product fields. Website must start with https:// and description needs at least 30 characters."});
+    if(!title||!tagline||!category||!website.toLowerCase().startsWith("https://")||description.length<30)return res.status(400).json({error:"Complete all product fields. Website must start with https:// and description needs at least 30 characters."});
     const q=await db.query("insert into public.technology_products(maker_id,maker_name,title,tagline,category,website,description,launch_date) select id,full_name,$2,$3,$4,$5,$6,$7 from public.client_accounts where id=$1 and active=true returning id",[client.id,title,tagline,category,website,description,launchDate||null]);
     if(!q.rowCount)return res.status(401).json({error:"Your account is not active."});
     return res.status(201).json({ok:true,id:q.rows[0].id,message:"Product submitted for ORVANTA review."});
