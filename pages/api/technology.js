@@ -17,6 +17,15 @@ export default async function handler(req,res){
     }
     const client=await getClient(req);
     if(!client)return res.status(401).json({error:"Please sign in to submit or vote."});
+    if(req.method==="POST" && req.query.action==="vote"){
+      const client=await getClient(req);
+      if(!client)return res.status(401).json({error:"Please sign in to vote."});
+      const id=clean(req.body?.productId,60);
+      const q=await db.query("insert into public.technology_product_votes(product_id,client_id) select id,$2 from public.technology_products where id=$1 and status='approved' on conflict do nothing returning product_id",[id,client.id]);
+      if(!q.rowCount)return res.status(409).json({error:"You have already voted or this product is unavailable."});
+      await db.query("update public.technology_products set votes=votes+1 where id=$1",[id]);
+      return res.status(200).json({ok:true});
+    }
     if(req.method==="POST"){
       const b=req.body||{},kind=clean(b.kind,20);
       if(kind==="product"){
@@ -32,13 +41,6 @@ export default async function handler(req,res){
         return res.status(201).json({ok:true,id:q.rows[0].id,message:"Opportunity submitted for ORVANTA review."});
       }
       return res.status(400).json({error:"Unknown submission type."});
-    }
-    if(req.method==="POST"&&req.query.action==="vote"){
-      const id=clean(req.body?.productId,60);
-      const q=await db.query("insert into public.technology_product_votes(product_id,client_id) select id,$2 from public.technology_products where id=$1 and status='approved' on conflict do nothing returning product_id",[id,client.id]);
-      if(!q.rowCount)return res.status(409).json({error:"You have already voted or this product is unavailable."});
-      await db.query("update public.technology_products set votes=votes+1 where id=$1",[id]);
-      return res.status(200).json({ok:true});
     }
     return res.status(405).json({error:"Method not allowed"});
   }catch(e){console.error("Technology API:",e.message);return res.status(500).json({error:"Technology service is temporarily unavailable."});}
